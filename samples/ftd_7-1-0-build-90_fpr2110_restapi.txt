@@ -1,0 +1,29 @@
+--------------------[ fpr2k-1 ]---------------------
+Model                     : Cisco Firepower 2110 Threat Defense (77) Version 7.1.0 (Build 90)
+UUID                      : 0b1a9c94-8ba8-11ec-b2fd-93263934908d
+LSP version               : lsp-rel-20220502-1613
+VDB version               : 353
+----------------------------------------------------
+
+Cisco Adaptive Security Appliance Software Version 9.17(1)
+SSP Operating System Version 2.11(1.154)
+
+Compiled on Tue 30-Nov-21 19:37 GMT by builders
+System image file is "disk0:/mnt/boot/installables/switch/fxos-k8-fp2k-npu.2.11.1.154.SPA"
+Config file at boot was "startup-config"
+
+fpr2k-1 up 10 days 4 hours
+failover cluster up 57 days 17 hours
+Start-up time 37 secs
+
+Hardware:   FPR-2110, 6588 MB RAM, CPU MIPS 1200 MHz, 1 CPU (6 cores)
+
+
+ 1: Int: Internal-Data0/1    : address is 000f.b748.4801, irq 0
+ 3: Ext: Management1/1       : address is 707d.b9e2.836d, irq 0
+ 4: Int: Internal-Data1/1    : address is 0000.0100.0001, irq 0
+ 5: Int: Internal-Data1/2    : address is 0000.0300.0001, irq 0
+ 6: Int: Internal-Control1/1 : address is 0000.0001.0001, irq 0
+
+Serial Number: JAD213508B6
+Configuration last modified by enable_1 at 04:12:18.743 UTC Wed May 4 2022

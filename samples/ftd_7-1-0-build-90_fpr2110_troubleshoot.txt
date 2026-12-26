@@ -1,0 +1,7 @@
+# cat "usr-local-sf-bin-sfcli.pl show version.output"
+--------------------[ fpr2k-1 ]---------------------
+Model                     : Cisco Firepower 2110 Threat Defense (77) Version 7.1.0 (Build 90)
+UUID                      : 0b1a9c94-8ba8-11ec-b2fd-93263934908d
+LSP version               : lsp-rel-20220510-1044
+VDB version               : 354
+----------------------------------------------------

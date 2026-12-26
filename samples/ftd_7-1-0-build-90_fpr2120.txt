@@ -1,0 +1,7 @@
+> show version
+-------------------[ firepower ]--------------------
+Model                     : Cisco Firepower 2120 Threat Defense (77) Version 7.1.0 (Build 90)
+UUID                      : 1b324aaa-670e-11ec-ac2b-e000f0bd3ca1
+LSP version               : lsp-rel-20220328-1342
+VDB version               : 353
+----------------------------------------------------
