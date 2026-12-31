@@ -18,9 +18,9 @@ def check(device, advisory):
     if fixed is None:
         return "UNKNOWN", f"No data for release {branch}, check manually"
     if fixed == "not affected":
-        return "NOT AFFECTED", "No action needed"
+        return "NOT AFFECTED", "No action needed for this CVE"
     if fixed == "migrate":
         return "AFFECTED", f"No fix for release {branch}, migrate to a newer release"
     if version < version_to_tuple(fixed):
-        return "AFFECTED", f"Upgrade to {fixed} or later"
-    return "FIXED", "No action needed"
+        return "AFFECTED", f"Upgrade to {fixed} or later to fix this CVE"
+    return "FIXED", "No action needed for this CVE"

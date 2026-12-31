@@ -1,9 +1,12 @@
 import argparse
+from collections import Counter
 from pathlib import Path
 
 from checker import check, load_advisories
 from online import PAGE_SIZE, OnlineError, get_advisories, get_score, get_token
 from parser import parse_show_version
+
+LESS_URGENT = ("Medium", "Low", "Informational")
 
 
 def get_files(path):
@@ -17,25 +20,55 @@ def print_device(name, device):
     print(f"{device['product']} {device['version']}, model: {device['model']}, serial: {device['serial']}")
 
 
-def as_text(value):
-    # Cisco API may return a list or a single string
+def as_list(value):
+    # Cisco API may return a list, a single string or nothing
     if isinstance(value, list):
-        return ", ".join(value)
-    return value
+        return value
+    return [value] if value else []
 
 
-def print_online_report(advisories):
-    print(f"\n  Advisories from Cisco: {len(advisories)}")
-    if not advisories:
-        print("  Cisco API covers only advisories published since January 2022")
+def short_cves(advisory):
+    cves = as_list(advisory.get("cves"))
+    text = ", ".join(cves[:3]) or "no CVE"
+    if len(cves) > 3:
+        text += f" (+{len(cves) - 3} more)"
+    return text
+
+
+def print_online_report(advisories, show_all):
+    counts = Counter(advisory.get("sir") or "Unknown" for advisory in advisories)
+    summary = ", ".join(f"{severity}: {count}" for severity, count in counts.items())
+    print(f"\n  Advisories: {len(advisories)}" + (f" ({summary})" if summary else ""))
     if len(advisories) >= PAGE_SIZE:
         print("  WARNING: the list may be incomplete")
 
+    hidden = 0
     for advisory in advisories:
-        print(f"\n  [{advisory.get('sir')}] {as_text(advisory.get('cves'))} (CVSS {get_score(advisory)})")
-        print(f"  {advisory.get('advisoryTitle')}")
-        print(f"  Fixed in: {as_text(advisory.get('firstFixed')) or 'see details'}")
-        print(f"  Details: {advisory.get('publicationUrl')}")
+        if advisory.get("sir") in LESS_URGENT and not show_all:
+            hidden += 1
+            continue
+        print(f"\n  [{advisory.get('sir')}] CVSS {get_score(advisory)}  {short_cves(advisory)}")
+        print(f"    {advisory.get('advisoryTitle')}")
+        fixed = as_list(advisory.get("firstFixed"))
+        if fixed:
+            print(f"    Fixed in: {', '.join(fixed)}")
+        print(f"    {advisory.get('publicationUrl')}")
+
+    if hidden:
+        print(f"\n  Hidden: {hidden} less urgent. Use --all to show them")
+
+
+def print_offline_note(advisories):
+    cves = ", ".join(advisory["cve"] for advisory in advisories)
+    print(f"\nNOTE: offline mode checks only {len(advisories)} CVEs: {cves}")
+    print("The device may have other vulnerabilities. Use --online for more")
+
+
+def print_online_note():
+    print("\nNOTE: results are based on the software version only")
+    print("Some advisories may not apply to this model or configuration")
+    print("Cisco API has only advisories published since January 2022")
+    print("If there is no 'Fixed in' line, open the link to find the fixed version")
 
 
 def print_report(device, advisories):
@@ -57,6 +90,7 @@ def main():
     args = argparse.ArgumentParser(description="Check Cisco ASA/FTD devices for known CVEs")
     args.add_argument("path", type=Path, help="show version file, or a folder with .txt files")
     args.add_argument("--online", action="store_true", help="get all advisories from Cisco openVuln API")
+    args.add_argument("--all", action="store_true", help="with --online: also show less urgent advisories")
     options = args.parse_args()
     path = options.path
 
@@ -83,11 +117,16 @@ def main():
         print_device(file.name, device)
         if options.online:
             try:
-                print_online_report(get_advisories(device, token))
+                print_online_report(get_advisories(device, token), options.all)
             except OnlineError as error:
                 print(f"  [ERROR] {error}")
         else:
             print_report(device, advisories)
+
+    if options.online:
+        print_online_note()
+    else:
+        print_offline_note(advisories)
 
 
 if __name__ == "__main__":

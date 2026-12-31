@@ -8,6 +8,7 @@ import urllib.request
 TOKEN_URL = "https://id.cisco.com/oauth2/default/v1/token"
 API_URL = "https://apix.cisco.com/security/advisories/v2/OSType"
 PAGE_SIZE = 100
+SEVERITIES = ["Critical", "High", "Medium", "Low", "Informational"]
 
 
 class OnlineError(Exception):
@@ -62,7 +63,14 @@ def get_advisories(device, token):
     # An error or an unexpected answer must never look like "no problems"
     if not isinstance(answer, dict) or not isinstance(answer.get("advisories"), list):
         raise OnlineError(f"No advisory list in the answer: {str(answer)[:200]}")
-    return sorted(answer["advisories"], key=get_score, reverse=True)
+    return sorted(answer["advisories"], key=sort_key)
+
+
+def sort_key(advisory):
+    # Most severe first, then highest CVSS. Unknown severity goes to the top
+    severity = advisory.get("sir")
+    rank = SEVERITIES.index(severity) if severity in SEVERITIES else -1
+    return rank, -get_score(advisory)
 
 
 def get_score(advisory):
