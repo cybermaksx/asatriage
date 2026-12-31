@@ -37,7 +37,7 @@ def parse_show_version(text):
         model = find(HARDWARE_PATTERN, text)
 
     if product is None or version is None:
-        raise ValueError("Не похоже на вывод show version от ASA или FTD")
+        raise ValueError("Not a recognized ASA or FTD show version output")
 
     return {
         "product": product,

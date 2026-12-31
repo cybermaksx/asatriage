@@ -1,0 +1,68 @@
+[
+  {
+    "cve": "CVE-2025-20333",
+    "severity": "Critical",
+    "cvss": 9.9,
+    "exploited": true,
+    "url": "https://sec.cloudapps.cisco.com/security/center/resources/asa_ftd_continued_attacks",
+    "config_check": [
+      "show running-config webvpn  (look for: enable <interface>)",
+      "show running-config crypto ikev2  (look for: client-services)"
+    ],
+    "fixed": {
+      "ASA": {
+        "9.12": "9.12(4)72",
+        "9.14": "9.14(4)28",
+        "9.16": "9.16(4)85",
+        "9.17": "9.17(1)45",
+        "9.18": "9.18(4)47",
+        "9.19": "9.19(1)37",
+        "9.20": "9.20(3)7",
+        "9.22": "9.22(1)3",
+        "9.23": "not affected"
+      },
+      "FTD": {
+        "7.0": "7.0.8.1",
+        "7.1": "migrate",
+        "7.2": "7.2.9",
+        "7.3": "migrate",
+        "7.4": "7.4.2.4",
+        "7.6": "7.6.1",
+        "7.7": "not affected"
+      }
+    }
+  },
+  {
+    "cve": "CVE-2025-20362",
+    "severity": "Medium",
+    "cvss": 6.5,
+    "exploited": true,
+    "url": "https://sec.cloudapps.cisco.com/security/center/resources/asa_ftd_continued_attacks",
+    "config_check": [
+      "show running-config webvpn  (look for: enable <interface>)",
+      "show running-config crypto ikev2  (look for: client-services)"
+    ],
+    "fixed": {
+      "ASA": {
+        "9.12": "9.12(4)72",
+        "9.14": "9.14(4)28",
+        "9.16": "9.16(4)85",
+        "9.17": "migrate",
+        "9.18": "9.18(4)67",
+        "9.19": "migrate",
+        "9.20": "9.20(4)10",
+        "9.22": "9.22(2)14",
+        "9.23": "9.23(1)19"
+      },
+      "FTD": {
+        "7.0": "7.0.8.1",
+        "7.1": "migrate",
+        "7.2": "7.2.10.2",
+        "7.3": "migrate",
+        "7.4": "7.4.2.4",
+        "7.6": "7.6.2.1",
+        "7.7": "7.7.10.1"
+      }
+    }
+  }
+]
