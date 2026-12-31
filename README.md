@@ -8,6 +8,7 @@
 ![Dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
 ![Works offline](https://img.shields.io/badge/works-offline-success)
 ![Tests](https://img.shields.io/badge/tests-82-success)
+[![License](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE)
 
 ### 🎁 A New Year gift for defenders
 
@@ -194,6 +195,7 @@ online.py         Cisco openVuln API client
 advisories.json   offline advisory data
 samples/          13 sample outputs, sources are in samples/index.md
 test_*.py         tests
+LICENSE           GNU GPL v3
 ```
 
 ## Tests
@@ -202,6 +204,12 @@ test_*.py         tests
 pip install pytest
 python -m pytest
 ```
+
+## License
+
+The code is licensed under the [GNU General Public License v3.0](LICENSE). You can use, change and share it. If you distribute a modified version, you must share its source code under the same license.
+
+The files in `samples/` come from other projects and Cisco documentation. They belong to their owners and are not covered by this license. See [samples/index.md](samples/index.md) for the sources.
 
 ## Disclaimer
 
