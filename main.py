@@ -3,7 +3,7 @@ from collections import Counter
 from pathlib import Path
 
 from checker import check, load_advisories
-from online import PAGE_SIZE, OnlineError, get_advisories, get_score, get_token
+from online import PAGE_SIZE, OnlineError, get_for_device, get_score, get_token
 from parser import parse_show_version
 
 LESS_URGENT = ("Medium", "Low", "Informational")
@@ -35,10 +35,10 @@ def short_cves(advisory):
     return text
 
 
-def print_online_report(advisories, show_all):
+def print_online_report(advisories, show_all, title="Advisories"):
     counts = Counter(advisory.get("sir") or "Unknown" for advisory in advisories)
     summary = ", ".join(f"{severity}: {count}" for severity, count in counts.items())
-    print(f"\n  Advisories: {len(advisories)}" + (f" ({summary})" if summary else ""))
+    print(f"\n  {title}: {len(advisories)}" + (f" ({summary})" if summary else ""))
     if len(advisories) >= PAGE_SIZE:
         print("  WARNING: the list may be incomplete")
 
@@ -65,8 +65,8 @@ def print_offline_note(advisories):
 
 
 def print_online_note():
-    print("\nNOTE: results are based on the software version only")
-    print("Some advisories may not apply to this model or configuration")
+    print("\nNOTE: results are based on the software version and the model filter, if it is on")
+    print("Some advisories may not apply to this configuration")
     print("Cisco API has only advisories published since January 2022")
     print("If there is no 'Fixed in' line, open the link to find the fixed version")
 
@@ -117,7 +117,11 @@ def main():
         print_device(file.name, device)
         if options.online:
             try:
-                print_online_report(get_advisories(device, token), options.all)
+                advisories, others, platform = get_for_device(device, token)
+                print(f"  Model filter: {platform or 'off'}")
+                print_online_report(advisories, options.all)
+                if others:
+                    print_online_report(others, options.all, "Not confirmed for this model, check manually")
             except OnlineError as error:
                 print(f"  [ERROR] {error}")
         else:

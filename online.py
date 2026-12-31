@@ -10,6 +10,19 @@ API_URL = "https://apix.cisco.com/security/advisories/v2/OSType"
 PAGE_SIZE = 100
 SEVERITIES = ["Critical", "High", "Medium", "Low", "Informational"]
 
+# Model pattern -> platform name in Cisco API
+PLATFORMS = [
+    (r"ASAv", "ASAV"),
+    (r"ISA-?3000", "ISA3000"),
+    (r"ASA55(05|10|20|40|50|80)", "ASA5500"),
+    (r"ASA55(06|08|12|15|16|25|45|55|85)", "ASA5500X"),
+    (r"(FPR-|Firepower )1\d{3}", "FPR1000"),
+    (r"(FPR-|Firepower )21\d\d", "FPR2100"),
+    (r"(FPR-|Firepower )31\d\d|Secure Firewall 31\d\d", "FWL3100"),
+    (r"FPR4K|(FPR-|Firepower )41\d\d", "FPR4100"),
+    (r"FPR9K|(FPR-|Firepower )93\d\d", "FPR9000"),
+]
+
 
 class OnlineError(Exception):
     pass
@@ -51,11 +64,41 @@ def version_for_api(version):
     return ".".join(re.findall(r"\d+", version))
 
 
-def get_advisories(device, token):
-    query = urllib.parse.urlencode({
+def get_platform(model):
+    for pattern, platform in PLATFORMS:
+        if re.search(pattern, model or ""):
+            return platform
+    return None
+
+
+def get_for_device(device, token):
+    """Return (advisories for this model, all other advisories, platform)."""
+    everything = get_advisories(device, token)
+    platform = get_platform(device["model"])
+    if platform is None:
+        return everything, [], None
+
+    try:
+        matched = get_advisories(device, token, platform)
+    except OnlineError:
+        matched = []
+    if not matched:
+        return everything, [], None
+
+    # The Cisco filter can miss advisories, so the rest is returned too
+    ids = {advisory.get("advisoryId") for advisory in matched} - {None}
+    others = [advisory for advisory in everything if advisory.get("advisoryId") not in ids]
+    return matched, others, platform
+
+
+def get_advisories(device, token, platform=None):
+    params = {
         "version": version_for_api(device["version"]),
         "pageSize": PAGE_SIZE,
-    })
+    }
+    if platform:
+        params["platformAlias"] = platform
+    query = urllib.parse.urlencode(params)
     url = f"{API_URL}/{device['product'].lower()}?{query}"
     headers = {"Authorization": f"Bearer {token}", "Accept": "application/json"}
     answer = send_request(url, headers=headers)
