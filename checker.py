@@ -63,3 +63,38 @@ def check(device, advisory):
     if note:
         action += f". {note}"
     return "AFFECTED", action
+
+
+def recommend(device, advisories):
+    """Find the lowest version that is safe for every advisory."""
+    product = device["product"]
+    statuses = [check(device, advisory)[0] for advisory in advisories]
+    if "AFFECTED" not in statuses:
+        if "UNKNOWN" in statuses:
+            return "No known problems, but some advisories need a manual check"
+        return "No upgrade needed for these advisories"
+
+    candidates = set()
+    for advisory in advisories:
+        candidates.update(advisory["fixed"][product].values())
+    candidates -= set(SPECIAL)
+
+    for candidate in sorted(candidates, key=version_to_tuple):
+        version = version_to_tuple(candidate)
+        if version < device["version_tuple"]:
+            continue
+        target = {"product": product, "version_tuple": version}
+        if all(check(target, advisory)[0] in ("FIXED", "NOT AFFECTED") for advisory in advisories):
+            text = f"Upgrade to {candidate} (fixes all {len(advisories)} advisories)"
+            return text + release_note(candidate, product, advisories)
+
+    return "No single version is confirmed for all advisories, see the actions below"
+
+
+def release_note(candidate, product, advisories):
+    for advisory in advisories:
+        for branch, fixed in advisory["fixed"][product].items():
+            note = advisory.get("notes", {}).get(product, {}).get(branch)
+            if fixed == candidate and note:
+                return f". {note}"
+    return ""

@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -8,6 +9,9 @@ import urllib.request
 TOKEN_URL = "https://id.cisco.com/oauth2/default/v1/token"
 API_URL = "https://apix.cisco.com/security/advisories/v2/OSType"
 PAGE_SIZE = 100
+# Cisco limit: 5 requests per second and 60 per minute
+REQUEST_INTERVAL = 1.1
+last_request = None
 SEVERITIES = ["Critical", "High", "Medium", "Low", "Informational"]
 
 # Model pattern -> platform name in Cisco API
@@ -28,7 +32,17 @@ class OnlineError(Exception):
     pass
 
 
+def wait_for_limit():
+    global last_request
+    if last_request is not None:
+        passed = time.monotonic() - last_request
+        if passed < REQUEST_INTERVAL:
+            time.sleep(REQUEST_INTERVAL - passed)
+    last_request = time.monotonic()
+
+
 def send_request(url, data=None, headers=None):
+    wait_for_limit()
     request = urllib.request.Request(url, data=data, headers=headers or {})
     try:
         with urllib.request.urlopen(request, timeout=30) as response:

@@ -2,7 +2,7 @@ import argparse
 from collections import Counter
 from pathlib import Path
 
-from checker import check, load_advisories
+from checker import check, load_advisories, recommend
 from online import PAGE_SIZE, OnlineError, get_for_device, get_score, get_token
 from parser import parse_show_version
 
@@ -62,6 +62,7 @@ def print_offline_note(advisories):
     print(f"\nNOTE: offline mode checks only {len(advisories)} advisories:")
     for advisory in advisories:
         print(f"  {advisory['cve']}")
+    print("Before an upgrade, check that your model supports the new version")
     print("The device may have other vulnerabilities. Use --online for more")
 
 
@@ -73,6 +74,7 @@ def print_online_note():
 
 
 def print_report(device, advisories):
+    print(f"\n  RECOMMENDED: {recommend(device, advisories)}")
     for advisory in advisories:
         status, action = check(device, advisory)
         print(f"\n  [{status}] {advisory['cve']} ({advisory['severity']}, CVSS {advisory['cvss']})")

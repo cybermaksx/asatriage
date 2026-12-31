@@ -2,7 +2,7 @@ import re
 
 import pytest
 
-from checker import SPECIAL, check, load_advisories
+from checker import SPECIAL, check, load_advisories, recommend
 from parser import version_to_tuple
 
 ADVISORIES = {advisory["cve"]: advisory for advisory in load_advisories()}
@@ -80,3 +80,24 @@ def test_advisory_data_is_valid():
                 # Catches typos: "9.16" must point to a 9.16 version
                 assert re.fullmatch(r"\d+\.\d+(\(\d+\)\d*|\.\d+(\.\d+)?)", fixed)
                 assert version_to_tuple(fixed)[:2] == version_to_tuple(branch)[:2]
+
+
+@pytest.mark.parametrize("product, version, expected", [
+    ("ASA", "9.16(3)19", "Upgrade to 9.20(4)54 (fixes all 5 advisories)"),
+    ("ASA", "9.20(4)49", "Upgrade to 9.20(4)54 (fixes all 5 advisories)"),
+    # Never recommend a downgrade
+    ("ASA", "9.22(1)1", "Upgrade to 9.22(3)50 (fixes all 5 advisories)"),
+    ("ASA", "9.20(4)54", "No upgrade needed for these advisories"),
+    ("ASA", "9.24(10)3", "No known problems, but some advisories need a manual check"),
+    ("FTD", "10.1.1", "No single version is confirmed for all advisories, see the actions below"),
+])
+def test_recommendation(product, version, expected):
+    device = {"product": product, "version_tuple": version_to_tuple(version)}
+    assert recommend(device, load_advisories()) == expected
+
+
+def test_recommendation_says_when_version_is_not_released():
+    device = {"product": "FTD", "version_tuple": version_to_tuple("7.1.0")}
+    text = recommend(device, load_advisories())
+    assert "7.4.13" in text
+    assert "planned for January 2027" in text

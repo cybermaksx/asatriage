@@ -119,3 +119,16 @@ def test_unknown_model_has_no_filter(monkeypatch):
     fake_filter(monkeypatch, {"advisories": [FIRST]})
     device = {**ISA, "model": "Cisco Firepower 4215"}
     assert get_for_device(device, "token") == ([FIRST, SECOND, NO_ID], [], None)
+
+
+def test_pause_between_requests(monkeypatch):
+    pauses = []
+    clock = iter([100.0, 100.3, 101.1, 110.0, 110.0])
+    monkeypatch.setattr(online, "last_request", None)
+    monkeypatch.setattr(online.time, "monotonic", lambda: next(clock))
+    monkeypatch.setattr(online.time, "sleep", pauses.append)
+
+    online.wait_for_limit()  # first request: no pause
+    online.wait_for_limit()  # 0.3 seconds later: must wait
+    online.wait_for_limit()  # much later: no pause
+    assert pauses == [pytest.approx(0.8)]
