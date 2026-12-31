@@ -59,8 +59,9 @@ def print_online_report(advisories, show_all, title="Advisories"):
 
 
 def print_offline_note(advisories):
-    cves = ", ".join(advisory["cve"] for advisory in advisories)
-    print(f"\nNOTE: offline mode checks only {len(advisories)} CVEs: {cves}")
+    print(f"\nNOTE: offline mode checks only {len(advisories)} advisories:")
+    for advisory in advisories:
+        print(f"  {advisory['cve']}")
     print("The device may have other vulnerabilities. Use --online for more")
 
 
@@ -80,9 +81,12 @@ def print_report(device, advisories):
         if status == "AFFECTED":
             if advisory["exploited"]:
                 print("  Urgent: exploited in real attacks")
-            print("  Check if VPN is enabled:")
-            for command in advisory["config_check"]:
-                print(f"    {command}")
+            if advisory["config_check"]:
+                print("  Check the configuration:")
+                for command in advisory["config_check"]:
+                    print(f"    {command}")
+            else:
+                print("  Affected regardless of the configuration")
             print(f"  Details: {advisory['url']}")
 
 

@@ -1,5 +1,92 @@
 [
   {
+    "cve": "CVE-2026-131524",
+    "severity": "Critical",
+    "cvss": 10.0,
+    "exploited": true,
+    "url": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-vpn-rce-r4rHZ4QV",
+    "config_check": [
+      "show running-config webvpn  (look for: enable <interface>)",
+      "show running-config crypto ikev2  (look for: client-services)"
+    ],
+    "and_earlier": {
+      "ASA": "9.16",
+      "FTD": "7.0"
+    },
+    "affected_hotfixes": {
+      "ASA": [
+        "9.18(4)135",
+        "9.20(4)235",
+        "9.22(3)191",
+        "9.23(1)195",
+        "9.23(1)211",
+        "9.24(1)155",
+        "9.24(1)221"
+      ]
+    },
+    "fixed": {
+      "ASA": {
+        "9.16": "9.16(4)103",
+        "9.18": "9.18(4)94",
+        "9.20": "9.20(4)49",
+        "9.22": "9.22(3)26",
+        "9.23": "9.23(1)47",
+        "9.24": "9.24(1)26"
+      },
+      "FTD": {
+        "7.0": "7.0.10",
+        "7.2": "7.2.12",
+        "7.4": "7.4.8",
+        "7.6": "7.6.6",
+        "7.7": "7.7.13",
+        "10.0": "10.0.2",
+        "10.1": "10.1.0"
+      }
+    }
+  },
+  {
+    "cve": "CVE-2026-20329 to CVE-2026-20336",
+    "severity": "Critical",
+    "cvss": 9.9,
+    "exploited": false,
+    "url": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-hardening-asaftdfmc-uvpPROhN",
+    "config_check": [],
+    "and_earlier": {
+      "ASA": "9.16",
+      "FTD": "7.0"
+    },
+    "affected_hotfixes": {
+      "ASA": [
+        "9.18(4)135",
+        "9.20(4)235",
+        "9.22(3)191",
+        "9.23(1)195",
+        "9.23(1)211",
+        "9.24(1)155",
+        "9.24(1)221"
+      ]
+    },
+    "fixed": {
+      "ASA": {
+        "9.16": "9.16(4)103",
+        "9.18": "9.18(4)94",
+        "9.20": "9.20(4)49",
+        "9.22": "9.22(3)26",
+        "9.23": "9.23(1)47",
+        "9.24": "9.24(1)26"
+      },
+      "FTD": {
+        "7.0": "7.0.10",
+        "7.2": "7.2.12",
+        "7.4": "7.4.8",
+        "7.6": "7.6.6",
+        "7.7": "7.7.13",
+        "10.0": "10.0.2",
+        "10.1": "10.1.0"
+      }
+    }
+  },
+  {
     "cve": "CVE-2025-20333",
     "severity": "Critical",
     "cvss": 9.9,
@@ -29,6 +116,51 @@
         "7.4": "7.4.2.4",
         "7.6": "7.6.1",
         "7.7": "not affected"
+      }
+    }
+  },
+  {
+    "cve": "CVE-2026-131525, CVE-2026-131526, CVE-2026-131527, CVE-2026-131529",
+    "severity": "High",
+    "cvss": 7.4,
+    "exploited": false,
+    "url": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-authbypass-h79qD82x",
+    "config_check": [
+      "show running-config webvpn  (look for: enable <interface>)",
+      "show running-config all tunnel-group  (look for: authentication aaa)"
+    ],
+    "and_earlier": {
+      "ASA": "9.18",
+      "FTD": "7.2"
+    },
+    "affected_hotfixes": {
+      "ASA": [
+        "9.20(4)235",
+        "9.22(3)191"
+      ]
+    },
+    "fixed": {
+      "ASA": {
+        "9.18": "migrate",
+        "9.20": "9.20(4)54",
+        "9.22": "9.22(3)50",
+        "9.23": "migrate",
+        "9.24": "9.24(10)3"
+      },
+      "FTD": {
+        "7.2": "migrate",
+        "7.4": "7.4.13",
+        "7.6": "7.6.11",
+        "7.7": "migrate",
+        "10.0": "migrate",
+        "10.1": "hotfix"
+      }
+    },
+    "notes": {
+      "FTD": {
+        "7.4": "7.4.13 is planned for January 2027, until then use hotfix 7.4.12-HZ-3",
+        "7.6": "7.6.11 is planned for January 2027, until then use hotfix 7.6.10-ES-1",
+        "10.1": "Hotfix 10.1.1-F-2 for Secure Firewall 200 Series, 10.1.1-E-1 for other platforms"
       }
     }
   },

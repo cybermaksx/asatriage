@@ -44,5 +44,7 @@ def test_all_shows_everything(capsys):
 def test_offline_note_names_checked_cves(capsys):
     main.print_offline_note([{"cve": "CVE-1"}, {"cve": "CVE-2"}])
     output = capsys.readouterr().out
-    assert "only 2 CVEs: CVE-1, CVE-2" in output
+    assert "only 2 advisories" in output
+    assert "CVE-1" in output
+    assert "CVE-2" in output
     assert "other vulnerabilities" in output
