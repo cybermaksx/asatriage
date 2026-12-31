@@ -1,5 +1,6 @@
 from pathlib import Path
 from parser import parse_show_version
 
-text = Path("samples/asa_9-9-2-32.txt").read_text()
-print(parse_show_version(text))
+for path in sorted(Path("samples").glob("*.txt")):
+    text = path.read_text(encoding="utf-8")
+    print(path.name, parse_show_version(text))
