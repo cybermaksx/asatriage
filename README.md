@@ -173,6 +173,8 @@ Never save the secret in the project folder. If you see `Developer Inactive` rig
 
 All fixed versions come from Cisco advisories. To add a new one, add an entry to `advisories.json` and run the tests.
 
+A GitHub Actions workflow looks for new Critical and High ASA/FTD advisories every day and opens an issue for each one that is missing here. A person then reads the advisory and adds the fixed versions. Nothing is added automatically, because a wrong fixed version could make a vulnerable firewall look safe.
+
 ## Limitations
 
 Please read this before you trust the result.
@@ -192,6 +194,7 @@ main.py           command line and reports
 parser.py         reads show version
 checker.py        offline check and recommendation
 online.py         Cisco openVuln API client
+find_new.py       finds new advisories for advisories.json
 advisories.json   offline advisory data
 samples/          13 sample outputs, sources are in samples/index.md
 test_*.py         tests

@@ -1,0 +1,42 @@
+name: New advisories
+
+on:
+  schedule:
+    - cron: "17 6 * * *"  # every day at 06:17 UTC
+  workflow_dispatch:
+    inputs:
+      days:
+        description: How many days to look back
+        default: "30"
+      create_issues:
+        description: Open issues (leave off to only print the list)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency: new-advisories
+
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Find new advisories
+        env:
+          CISCO_CLIENT_ID: ${{ secrets.CISCO_CLIENT_ID }}
+          CISCO_CLIENT_SECRET: ${{ secrets.CISCO_CLIENT_SECRET }}
+          GH_TOKEN: ${{ github.token }}
+          DAYS: ${{ inputs.days || '30' }}
+          CREATE: ${{ github.event_name == 'schedule' || inputs.create_issues }}
+        run: |
+          if [ "$CREATE" = "true" ]; then
+            python find_new.py --days "$DAYS" --create-issues
+          else
+            python find_new.py --days "$DAYS"
+          fi
