@@ -7,7 +7,7 @@
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
 ![Works offline](https://img.shields.io/badge/works-offline-success)
-![Tests](https://img.shields.io/badge/tests-82-success)
+[![Tests](https://github.com/cybermaksx/asatriage/actions/workflows/tests.yml/badge.svg)](https://github.com/cybermaksx/asatriage/actions/workflows/tests.yml)
 [![License](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE)
 
 ### 🎁 A New Year gift for defenders
